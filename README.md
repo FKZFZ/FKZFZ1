@@ -126,6 +126,8 @@ python -m http.server 8899
 
 *[系统设计页](./index.html#/design)（[`#/design`](./index.html#/design)）：双引擎总体架构与 15 分钟决策闭环数据流；与 [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) 同源，源码入口见 [`js/main.js`](./js/main.js)、[`js/ui.js`](./js/ui.js)、[`js/spots.js`](./js/spots.js)、[`js/model.js`](./js/model.js)、[`js/advisor.js`](./js/advisor.js)。*
 
+> 🗺️ **全栈演进规划**：当前线上站点仍为纯前端静态原型；面向个人化场景的全栈升级方案（Vue 3 + Spring Boot 3 + MySQL 8 + Redis 7 + Agent「时空向导」）见 [`docs/多源时空_全栈升级方案.md`](./docs/多源时空_全栈升级方案.md)（规划文档，尚未落地后端代码）。
+
 ## 六大景点与主题
 
 | 景点 id | 名称 | 主题 | 风格要点 | 详情直达 |
@@ -164,6 +166,7 @@ python -m http.server 8899
 
 - 仿真数据为确定性生成，用于验证架构与决策闭环自洽，非真实景区数据；预测与被预测对象共享物理模型，MAPE 低于真实场景（原型约 1%，落地预期 8%~12%）。
 - 无 Key 降级时的园内平面图为示意布局（归一化坐标）；有 Key 时底图与坐标来自高德（GCJ-02），符合地图合规要求。
+- 当前版本为纯前端静态站，不含后端服务、数据库、登录与真实景区数据接入；[`docs/多源时空_全栈升级方案.md`](./docs/多源时空_全栈升级方案.md) 为规划中的全栈升级方案，尚未开发实现。
 
 ## 目录速览
 
@@ -174,6 +177,7 @@ prototype/
 ├─ js/                      17 个模块（见「架构与模块」）
 ├─ js/amap-key.example.js   Key 配置样例（占位符，可提交）
 ├─ docs/ARCHITECTURE.md     完整架构说明
+├─ docs/多源时空_全栈升级方案.md  全栈升级方案（规划中：个人化场景 × 时空 Agent）
 ├─ docs/screenshots/        README 页面截图（10 张，覆盖 9 个页面，真实运行画面）
 └─ .gitignore               忽略真实 Key 文件与环境变量
 ```
@@ -182,6 +186,7 @@ prototype/
 
 - 入口页面：[`index.html`](./index.html)（打开后可访问全部 9 个路由页）
 - 完整架构说明：[`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) ｜ 页内同名文档：[系统设计页 `#/design`](./index.html#/design)
+- 全栈升级方案（规划中）：[`docs/多源时空_全栈升级方案.md`](./docs/多源时空_全栈升级方案.md)（定位与目标用户、系统架构、15 路由页面、16 后端模块 / 72 接口、32 表数据模型、关键流程、权限与 Agent 设计、M0–M5 落地计划）
 - 截图目录：[`docs/screenshots/`](./docs/screenshots/)（home / spot-huanghelou / spot-donghu / query / risk / trip / advisor / ops / eval / design）
 - 配置样例：[`js/amap-key.example.js`](./js/amap-key.example.js) ｜ 忽略规则：[`.gitignore`](./.gitignore)
 - 样式入口：[`assets/style.css`](./assets/style.css) ｜ 核心脚本：[`js/main.js`](./js/main.js)
