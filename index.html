@@ -42,6 +42,10 @@
         </div>
         <button class="btn sm" id="tbPlay" title="播放 / 暂停时间轴（空格）"><span id="tbPlayIcon" class="pic"></span><span id="tbPlayTxt">演示</span></button>
       </div>
+      <!-- 个人中心入口（后端在线时显示账号状态） -->
+      <button class="userchip" id="tbUser" type="button" title="个人中心 / 登录">
+        <span class="uc-dot" id="tbUserDot"></span><span id="tbUserTxt">未登录</span>
+      </button>
     </div>
     <nav class="nav" id="mainNav" aria-label="主导航">
       <a href="#/home" data-page="home">武汉总览</a>
@@ -53,6 +57,7 @@
       <a href="#/ops" data-page="ops">运营大屏</a>
       <a href="#/eval" data-page="eval">效果评价</a>
       <a href="#/design" data-page="design">系统设计</a>
+      <a href="#/me" data-page="me">个人中心</a>
     </nav>
   </header>
 
@@ -175,6 +180,7 @@
           <div class="sh-actions">
             <button class="btn primary" id="spotGoTrip">规划游览行程</button>
             <button class="btn" id="spotAskAdvisor">问问 AI 顾问</button>
+            <button class="btn" id="spotCheckin">到此打卡</button>
             <a class="btn ghost" href="#/query">天气与客流</a>
           </div>
         </div>
@@ -482,8 +488,9 @@
               <span class="hint" id="tripSummary">—</span>
             </div>
             <div class="timeline" id="tripTimeline"></div>
-            <div style="padding:0 20px 18px;display:flex;gap:10px">
+            <div style="padding:0 20px 18px;display:flex;gap:10px;flex-wrap:wrap">
               <button class="btn primary" id="btnReplan">重排行程（避堵省时）</button>
+              <button class="btn" id="btnSaveTrip">保存到我的行程</button>
               <button class="btn" id="btnDiningAsk">找家不排队的餐厅</button>
             </div>
           </div>
@@ -519,6 +526,7 @@
           <div class="chipsuggest" id="chatChips"></div>
           <div class="chatinput">
             <input id="chatInput" type="text" placeholder="问问当前景点的天气、客流、风险，或让我帮你规划行程…" autocomplete="off">
+            <span class="advmode" id="advMode" title="当前问答引擎">本地规则</span>
             <button class="btn primary" id="chatSend">发送</button>
           </div>
         </div>
@@ -645,6 +653,15 @@
       </div>
     </section>
 
+    <!-- ================= 个人中心（后端 + 数据库） ================= -->
+    <section class="page" id="page-me">
+      <div class="phero">
+        <h2>个人中心</h2>
+        <p>账号、我的行程、足迹印章与景点关注：登录后写入 MySQL 数据库；后端未启动时本页给出启动提示，其余页面继续以本地仿真完整运行。</p>
+      </div>
+      <div id="meRoot"></div>
+    </section>
+
     <!-- ================= 系统设计 ================= -->
     <section class="page" id="page-design">
       <div class="phero">
@@ -689,6 +706,8 @@
 <script src="js/docs.js"></script>
 <script src="js/trip.js"></script>
 <script src="js/advisor.js"></script>
+<script src="js/api.js"></script>
+<script src="js/account.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/main.js"></script>
 </body>

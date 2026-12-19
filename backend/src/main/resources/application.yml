@@ -1,0 +1,34 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: wuhan-tourism-backend
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 所有连接信息都可用环境变量覆盖；默认值仅面向本机开发（MySQL 默认端口 3306 / root / 空密码）
+    url: jdbc:mysql://${DB_HOST:127.0.0.1}:${DB_PORT:3306}/${DB_NAME:wuhan_tourism}?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+  jackson:
+    default-property-inclusion: non_null
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+
+app:
+  jwt:
+    # 仅本地开发默认值；生产/公开部署必须通过环境变量 JWT_SECRET 覆盖为 ≥32 字节的随机串
+    secret: ${JWT_SECRET:dev-only-local-jwt-secret-change-me-wuhan-tourism-2026}
+    ttl-minutes: ${JWT_TTL_MINUTES:120}
+  cors:
+    # 允许的前端来源（支持逗号分隔的 pattern）；"null" 用于 file:// 本地打开
+    allowed-origin-patterns: ${CORS_ORIGIN_PATTERNS:http://localhost:*,http://127.0.0.1:*,https://fkzfz.github.io,https://fkzfz.github.io:*,null}
+
+logging:
+  level:
+    root: INFO
+    com.fkzfz.wuhan: INFO

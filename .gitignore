@@ -19,3 +19,8 @@ desktop.ini
 node_modules/
 dist/
 coverage/
+
+# ---- 后端构建产物（Maven） ----
+backend/target/
+target/
+*.class

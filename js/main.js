@@ -320,7 +320,7 @@
     document.querySelectorAll('#evChips .chip').forEach(c => c.classList.remove('on'));
   }
   /* ---------------- hash 路由 ---------------- */
-  const PAGES = ['home', 'spot', 'query', 'risk', 'trip', 'advisor', 'ops', 'eval', 'design'];
+  const PAGES = ['home', 'spot', 'query', 'risk', 'trip', 'advisor', 'ops', 'eval', 'design', 'me'];
   function route() {
     let h = (location.hash || '#/home').replace(/^#\/?/, '');
     /* 支持 #/home?spotId=xxx 形式：先解析景点参数再取页名 */
@@ -346,6 +346,7 @@
     if (h === 'trip') AF.UI.renderTrip(S);
     if (h === 'eval') AF.UI.renderEval(S);
     if (h === 'advisor') AF.UI.renderAdvisor(S);
+    if (h === 'me' && AF.Account) AF.Account.render(S);
     window.scrollTo({ top: 0 });
   }
   window.addEventListener('hashchange', route);
@@ -360,7 +361,10 @@
     if (S.page !== 'advisor') location.hash = '#/advisor';
     AF.UI.chatAppend('user', AF.UI.esc(q));
     const typing = AF.UI.chatAppend('bot', '<span class="typing"><i></i><i></i><i></i></span>');
-    setTimeout(() => {
+    const bubble = typing.querySelector('.bubble');
+    const log = AF.UI.$('chatLog');
+    /* 本地规则引擎回答（后端不可用 / 未登录时的默认路径，保持原行为） */
+    const answerLocal = () => {
       let html;
       try {
         html = AF.Advisor.answer(q, S);
@@ -368,11 +372,35 @@
         html = '抱歉，我处理这个问题时出了点差错，请换个问法试试。';
         console.error(e);
       }
-      typing.querySelector('.bubble').innerHTML = html;
-      const log = AF.UI.$('chatLog');
+      bubble.innerHTML = html;
       log.scrollTop = log.scrollHeight;
       chatHistory.push({ q, at: S.sim.minute });
-    }, 420);
+    };
+
+    const api = AF.API;
+    const useBackend = !!(api && api.state.online && api.state.user && AF.Account);
+    if (!useBackend) {
+      setTimeout(answerLocal, 420);
+      return;
+    }
+    const spotAtAsk = S.spotId;
+    api.chat(q, spotAtAsk, AF.Account.getConv()).then(res => {
+      /* 提问后景点被切换：丢弃旧景点的回答，避免污染新景点会话 */
+      if (S.spotId !== spotAtAsk) return;
+      if (res.conversationId) AF.Account.setConv(res.conversationId);
+      let html = AF.UI.esc(res.reply).replace(/\n/g, '<br>')
+        + '<div class="advsrc">后端 Agent · 规则引擎（Spring Boot + MySQL）</div>';
+      if (res.draft && res.draft.id) html += AF.Account.draftHtml(res.draft);
+      bubble.innerHTML = html;
+      if (res.draft && res.draft.id) AF.Account.bindDraft(bubble);
+      log.scrollTop = log.scrollHeight;
+      chatHistory.push({ q, at: S.sim.minute, via: 'backend' });
+    }).catch(e => {
+      if (S.spotId !== spotAtAsk) return;
+      console.warn('[advisor] 后端问答不可用，回退本地规则引擎', e);
+      if (AF.Account && AF.Account.toast) AF.Account.toast('后端问答不可用，已回退到本地规则引擎', 'err');
+      answerLocal();
+    });
   };
 
   function bindAdvisor() {
@@ -460,6 +488,7 @@
   AF.UI.init(S);
   bind();
   bindAdvisor();
+  if (AF.Account) AF.Account.init(S);
   AF.UI.applySpotChrome(S);
   AF.UI.renderEventChips(S, runEvent, refreshChipState);
   if (AF.WuhanMap) AF.WuhanMap.init('wuhanMapHost', S);
