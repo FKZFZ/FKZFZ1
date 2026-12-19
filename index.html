@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>武汉智慧文旅 · 景点客流与智能决策平台</title>
+<meta name="description" content="覆盖武汉主要景点的旅游展示与客流预测决策平台：黄鹤楼、东湖、湖北省博物馆、户部巷、晴川阁、归元寺景点自由切换，提供景点介绍、游玩项目、客流预测、实时天气与风险提示。">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-theme="gufeng" data-spot="huanghelou">
+<div class="app">
+
+  <!-- ================= 顶栏 ================= -->
+  <header class="topbar">
+    <div class="topbar-in">
+      <div class="brand">
+        <div class="logo" id="logoSeal">鹤</div>
+        <div class="brandtxt">
+          <h1>武汉智慧文旅</h1>
+          <p>景点客流与智能决策平台</p>
+        </div>
+      </div>
+
+      <!-- 全局景点切换器 -->
+      <div class="spotsw" id="spotSwitcher">
+        <button class="spotsw-btn" id="spotSwBtn" aria-haspopup="true" aria-expanded="false">
+          <span class="sw-seal" id="spotSwSeal">鹤</span>
+          <span class="sw-txt">
+            <b id="spotSwName">黄鹤楼</b>
+            <i id="spotSwTheme">古风</i>
+          </span>
+          <span class="sw-caret" data-ic="chevron" data-s="14"></span>
+        </button>
+        <div class="spotsw-menu" id="spotSwMenu" role="menu"></div>
+      </div>
+
+      <div class="clockbox">
+        <div class="clock-weather" id="tbWeather" title="当前景点天气">—</div>
+        <div class="clock-main">
+          <div class="clock" id="clock">08:00</div>
+          <div class="phase" id="phase">开园</div>
+        </div>
+        <button class="btn sm" id="tbPlay" title="播放 / 暂停时间轴（空格）"><span id="tbPlayIcon" class="pic"></span><span id="tbPlayTxt">演示</span></button>
+      </div>
+    </div>
+    <nav class="nav" id="mainNav" aria-label="主导航">
+      <a href="#/home" data-page="home">武汉总览</a>
+      <a href="#/spot" data-page="spot">景点详情</a>
+      <a href="#/query" data-page="query">天气与客流</a>
+      <a href="#/risk" data-page="risk">风险提示</a>
+      <a href="#/trip" data-page="trip">出行规划</a>
+      <a href="#/advisor" data-page="advisor">AI 顾问</a>
+      <a href="#/ops" data-page="ops">运营大屏</a>
+      <a href="#/eval" data-page="eval">效果评价</a>
+      <a href="#/design" data-page="design">系统设计</a>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- ================= 武汉总览（门户） ================= -->
+    <section class="page" id="page-home">
+      <div class="portal-hero">
+        <div class="ph-wm" id="portalWm" aria-hidden="true">鹤</div>
+        <div class="ph-main">
+          <div class="ph-kicker">WUHAN · 智慧文旅</div>
+          <h2 id="portalTitle">武汉主要景点，一图看清</h2>
+          <p class="ph-sub" id="portalSub">正在读取实时态势…</p>
+          <div class="ph-actions">
+            <a class="btn primary" href="#/spot">查看景点详情</a>
+            <a class="btn" href="#/trip">规划我的行程</a>
+            <a class="btn" href="#/advisor">咨询 AI 顾问</a>
+          </div>
+        </div>
+        <div class="ph-wx">
+          <div class="ph-wx-h">
+            <span id="portalWxCity">武汉</span>
+            <span class="tag" id="portalWxBadge">—</span>
+          </div>
+          <div class="ph-wx-b">
+            <div class="pw-ic" id="portalWxIcon"></div>
+            <div>
+              <div class="pw-t" id="portalWxTemp">--°</div>
+              <div class="pw-c" id="portalWxCond">—</div>
+            </div>
+          </div>
+          <div class="pw-f" id="portalWxFacts">湿度 — · 风 —</div>
+          <div class="pw-u" id="portalWxUpdate">—</div>
+        </div>
+      </div>
+
+      <div class="portal-grid">
+        <div class="panel portal-mappanel">
+          <div class="phead">
+            <h3>景点分布 · 高德地图</h3>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="hint" id="portalMapHint">点击标记切换景点</span>
+              <button class="btn sm" id="portalMapReset">回到全市视野</button>
+            </div>
+          </div>
+          <div class="wmapwrap" id="wuhanMapHost"></div>
+          <div class="mapfoot">
+            <span><i class="dot cur"></i>当前景点</span>
+            <span><i class="dot other"></i>其它景点</span>
+            <span><i class="dot me"></i>我的位置</span>
+            <span class="sep"></span>
+            <span id="portalMapSrc">高德地图 · GCJ-02</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="phead"><h3>景点实时态势</h3><span class="hint">负载与风险随时间轴推进</span></div>
+          <div class="spotlist" id="portalSpotList"></div>
+        </div>
+      </div>
+
+      <div class="snaprow">
+        <div class="panel statcard accent">
+          <div class="sk">当前景点在园</div>
+          <div class="sv" id="pOcc">0<small>人</small></div>
+          <div class="sd" id="pOccD">—</div>
+        </div>
+        <div class="panel statcard">
+          <div class="sk">今日入园</div>
+          <div class="sv" id="pIn">0<small>人</small></div>
+          <div class="sd" id="pInD">—</div>
+        </div>
+        <div class="panel statcard">
+          <div class="sk">最长餐饮排队</div>
+          <div class="sv" id="pQueue">0<small>分钟</small></div>
+          <div class="sd" id="pQueueD">—</div>
+        </div>
+        <div class="panel statcard">
+          <div class="sk">拥堵分区</div>
+          <div class="sv" id="pHot">0<small>个</small></div>
+          <div class="sd" id="pHotD">—</div>
+        </div>
+      </div>
+
+      <div class="g-21">
+        <div class="panel">
+          <div class="phead"><h3>今日天气 · <span id="portalWxSpotName">当前景点</span></h3><span class="hint">小时级预报 · 「现在」对齐本机时钟</span></div>
+          <div class="hourstrip" id="portalWxStrip"></div>
+          <div class="pbody" style="padding-top:0"><p class="empty" id="portalWxNote"></p></div>
+        </div>
+        <div class="panel">
+          <div class="phead"><h3>此刻需要留意</h3><a class="hint" href="#/risk">全部风险</a></div>
+          <div class="pbody" id="portalRiskTop" style="padding-top:0"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 景点详情 ================= -->
+    <section class="page" id="page-spot">
+      <!-- 景点自由切换条 -->
+      <div class="spotbar">
+        <span class="spotbar-lb">切换景点</span>
+        <div class="spotchips" id="spotChips"></div>
+      </div>
+
+      <!-- 主题化 hero -->
+      <div class="spothero" id="spotHero">
+        <div class="sh-deco" id="spotHeroDeco"></div>
+        <div class="sh-wm" id="spotHeroWm" aria-hidden="true">鹤</div>
+        <div class="sh-main">
+          <div class="sh-tags">
+            <span class="sh-seal" id="spotSeal">鹤</span>
+            <div class="sh-tt">
+              <h2 id="spotName">黄鹤楼</h2>
+              <div class="sh-en" id="spotEn">Yellow Crane Tower</div>
+            </div>
+          </div>
+          <div class="sh-tagline" id="spotTagline">天下江山第一楼</div>
+          <div class="sh-meta" id="spotMeta"></div>
+          <div class="sh-actions">
+            <button class="btn primary" id="spotGoTrip">规划游览行程</button>
+            <button class="btn" id="spotAskAdvisor">问问 AI 顾问</button>
+            <a class="btn ghost" href="#/query">天气与客流</a>
+          </div>
+        </div>
+        <div class="sh-side">
+          <div class="sh-theme"><span id="spotThemeName">古风</span>主题</div>
+          <div class="sh-wx">
+            <div class="sh-wx-ic" id="spotWxIcon"></div>
+            <div class="sh-wx-t" id="spotWxTemp">--°</div>
+            <div class="sh-wx-c" id="spotHeroWxCond">—</div>
+            <div class="sh-wx-f" id="spotWxFacts">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 介绍 + 游玩项目 -->
+      <div class="spotgrid">
+        <div class="stack">
+          <div class="panel">
+            <div class="phead"><h3>景点介绍</h3><span class="hint" id="spotDistrict">—</span></div>
+            <div class="pbody"><p class="intro" id="spotIntro">—</p></div>
+          </div>
+          <div class="panel">
+            <div class="phead"><h3>游玩项目</h3><span class="hint">建议时长与室内外属性</span></div>
+            <div class="hllist" id="spotHighlights"></div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <!-- 实时天气（高德 · 按 adcode） -->
+          <div class="panel">
+            <div class="phead">
+              <h3>实时天气</h3>
+              <div style="display:flex;align-items:center;gap:8px">
+                <span class="tag" id="spotWxBadge">—</span>
+                <button class="btn sm" id="spotWxRefresh">刷新</button>
+              </div>
+            </div>
+            <div class="pbody">
+              <div class="wxlive" id="spotWxLive">
+                <div class="locrow"><span class="k">天气状况</span><span class="v" id="spotWxCond">—</span></div>
+                <div class="locrow"><span class="k">温度 / 湿度</span><span class="v" id="spotWxTempHum">—</span></div>
+                <div class="locrow"><span class="k">风力风向</span><span class="v" id="spotWxWind">—</span></div>
+                <div class="locrow"><span class="k">数据更新时间</span><span class="v" id="spotWxReport">—</span></div>
+                <div class="locrow"><span class="k">行政区 / adcode</span><span class="v" id="spotWxAdcode">—</span></div>
+                <div class="locrow"><span class="k">经纬度</span><span class="v" id="spotWxLngLat">—</span></div>
+              </div>
+              <p class="locnote" id="spotWxNote"></p>
+            </div>
+            <div class="hourstrip" id="spotWxStrip"></div>
+            <div class="pbody" style="padding-top:0"><p class="empty" id="spotWxStripNote"></p></div>
+          </div>
+
+          <!-- 出行分析（半小时粒度 + 出行可行性，按本机真实时钟） -->
+          <div class="panel">
+            <div class="phead">
+              <h3>出行分析 · 半小时时段</h3>
+              <span class="hint">天气 / 人流 / 风险 / 趋势 · 对齐本机时钟</span>
+            </div>
+            <div class="pbody" id="tripAnalysis"></div>
+          </div>
+
+          <!-- 风险摘要 -->
+          <div class="panel">
+            <div class="phead">
+              <h3>风险提示</h3>
+              <div style="display:flex;align-items:center;gap:8px">
+                <span class="tag" id="spotRiskTag">—</span>
+                <a class="hint" href="#/risk">全部风险</a>
+              </div>
+            </div>
+            <div class="pbody" id="spotRiskBody" style="padding-top:0"></div>
+            <div class="activepol" id="spotPol"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 客流 -->
+      <div class="g-21" style="margin-top:18px">
+        <div class="panel">
+          <div class="phead">
+            <h3 id="spotFcTitle">客流预测</h3>
+            <div class="legend">
+              <span><i style="background:#B07D10"></i>实况</span>
+              <span><i style="background:#C96F3B"></i>预测中位</span>
+              <span><i style="background:#B5432F;opacity:.55"></i>舒适容量</span>
+            </div>
+          </div>
+          <div class="zonepick" id="spotZoneChips"></div>
+          <div class="chartbox" id="spotFcChart"></div>
+          <div class="fcmeta" id="spotFcMeta"></div>
+        </div>
+
+        <div class="panel">
+          <div class="phead"><h3>景点承载</h3><span class="tag" id="spotParkTag">—</span></div>
+          <div class="parkload">
+            <div class="ringwrap" id="spotRing"></div>
+            <div class="parkmeta">
+              <div class="bignum"><span id="spotOcc">0</span><i>人在园</i></div>
+              <div class="sub" id="spotOccSub">—</div>
+              <div class="sub" id="spotOccFc">—</div>
+            </div>
+          </div>
+          <div class="kpis">
+            <div class="kpi"><span>今日入园</span><b id="spotIn">0</b></div>
+            <div class="kpi"><span>累计出园</span><b id="spotOut">0</b></div>
+            <div class="kpi"><span>超载分区</span><b id="spotHot" class="warn">0</b></div>
+            <div class="kpi"><span>最长排队</span><b id="spotQueue">0′</b></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 分区态势 + 分区负载 -->
+      <div class="g-21" style="margin-top:18px">
+        <div class="panel">
+          <div class="phead">
+            <h3>园内态势图</h3>
+            <div class="mapctl">
+              <label class="switch"><input type="checkbox" id="spotHeat" checked> 热力</label>
+              <span class="hint" id="spotMapHint">点击分区查看详情</span>
+            </div>
+          </div>
+          <div class="mapwrap" id="spotMapHost"></div>
+          <div class="mapfoot">
+            <span><i class="dot cable"></i>骑行 / 索道</span>
+            <span><i class="dot walk"></i>步道</span>
+            <span><i class="dot closed"></i>封闭</span>
+            <span class="sep"></span>
+            <span id="spotWeatherLine">天气 —</span>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="phead"><h3>分区实时负载</h3><span class="hint">点击行查看预测</span></div>
+          <div class="occupy-list" id="spotZoneList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 天气与客流 ================= -->
+    <section class="page" id="page-query">
+      <div class="phero">
+        <h2>天气与客流</h2>
+        <p>我的位置与当前景点的实时天气（高德）、逐小时预报，以及景点内任一分区的实时人数与未来 6 小时客流预测。</p>
+      </div>
+
+      <div class="panel" style="margin-bottom:18px">
+        <div class="phead">
+          <h3>当前位置与实时天气</h3>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="tag" id="amapStatus">—</span>
+            <button class="btn sm" id="amapManual">手动坐标</button>
+            <button class="btn sm" id="amapRefresh">刷新定位</button>
+          </div>
+        </div>
+        <div class="pbody">
+          <div class="locgrid locgrid3">
+            <div class="loccol">
+              <div class="locttl">我的位置</div>
+              <div class="locrow"><span class="k">详细地址</span><span class="v" id="locAddr">—</span></div>
+              <div class="locrow"><span class="k">经纬度</span><span class="v" id="locLngLat">—</span></div>
+              <div class="locrow"><span class="k">城市 / adcode</span><span class="v" id="locCity">—</span></div>
+              <div class="locrow"><span class="k">定位时间</span><span class="v" id="locTime">—</span></div>
+            </div>
+            <div class="loccol">
+              <div class="locttl">我的位置 · 实时天气</div>
+              <div class="locrow"><span class="k">天气状况</span><span class="v" id="wxCond">—</span></div>
+              <div class="locrow"><span class="k">温度 / 湿度</span><span class="v" id="wxTempHum">—</span></div>
+              <div class="locrow"><span class="k">风力风向</span><span class="v" id="wxWind">—</span></div>
+              <div class="locrow"><span class="k">数据更新时间</span><span class="v" id="wxReport">—</span></div>
+            </div>
+            <div class="loccol">
+              <div class="locttl">当前景点 · 实时天气</div>
+              <div class="locrow"><span class="k">景点</span><span class="v" id="qSpotName">—</span></div>
+              <div class="locrow"><span class="k">天气状况</span><span class="v" id="qSpotCond">—</span></div>
+              <div class="locrow"><span class="k">温度 / 湿度</span><span class="v" id="qSpotTempHum">—</span></div>
+              <div class="locrow"><span class="k">风力风向</span><span class="v" id="qSpotWind">—</span></div>
+              <div class="locrow"><span class="k">景点坐标</span><span class="v" id="qSpotLngLat">—</span></div>
+              <div class="locrow"><span class="k">数据更新时间</span><span class="v" id="qSpotReport">—</span></div>
+            </div>
+          </div>
+          <p class="locnote" id="amapNote"></p>
+        </div>
+      </div>
+
+      <div class="g-21" style="margin-bottom:18px">
+        <div class="panel">
+          <div class="phead"><h3>园区天气（仿真推进）</h3><span class="hint" id="qWxTime">—</span></div>
+          <div class="wx-now">
+            <div class="wx-icons" id="qWxIcon"></div>
+            <div class="wx-big">
+              <div class="t" id="qWxTemp">--°</div>
+              <div class="c" id="qWxCond">—</div>
+            </div>
+            <div class="wx-facts">
+              <div class="wxf"><div class="k">降雨强度</div><div class="v" id="qWxRain">—</div></div>
+              <div class="wxf"><div class="k">风速</div><div class="v" id="qWxWind2">—</div></div>
+              <div class="wxf"><div class="k">能见度</div><div class="v" id="qWxVis">—</div></div>
+              <div class="wxf"><div class="k">户外体感</div><div class="v" id="qWxFeel">—</div></div>
+            </div>
+          </div>
+          <div class="hourstrip" id="qWxHours"></div>
+        </div>
+
+        <div class="panel">
+          <div class="phead"><h3>景点承载</h3><span class="tag" id="qParkTag">—</span></div>
+          <div class="parkload">
+            <div class="ringwrap" id="qRing"></div>
+            <div class="parkmeta">
+              <div class="bignum"><span id="qOcc">0</span><i>人在园</i></div>
+              <div class="sub" id="qOccSub">—</div>
+              <div class="sub" id="qOccFc">—</div>
+            </div>
+          </div>
+          <div class="kpis">
+            <div class="kpi"><span>今日入园</span><b id="qIn">0</b></div>
+            <div class="kpi"><span>累计出园</span><b id="qOut">0</b></div>
+            <div class="kpi"><span>超载分区</span><b id="qHot" class="warn">0</b></div>
+            <div class="kpi"><span>最长排队</span><b id="qQueue">0′</b></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom:18px">
+        <div class="phead">
+          <h3 id="qFcTitle">客流预测</h3>
+          <div class="legend">
+            <span><i style="background:#B07D10"></i>实况</span>
+            <span><i style="background:#C96F3B"></i>预测中位</span>
+            <span><i style="background:#B5432F;opacity:.55"></i>舒适容量</span>
+          </div>
+        </div>
+        <div class="zonepick" id="qZoneChips"></div>
+        <div class="chartbox" id="qFcChart"></div>
+        <div class="fcmeta" id="qFcMeta"></div>
+      </div>
+
+      <div class="panel">
+        <div class="phead"><h3>分区实时负载</h3><span class="hint">竖线为预测峰值位置 · 点击行查看预测</span></div>
+        <div class="occupy-list" id="qZoneList"></div>
+      </div>
+    </section>
+
+    <!-- ================= 风险提示 ================= -->
+    <section class="page" id="page-risk">
+      <div class="phero">
+        <h2>风险提示</h2>
+        <p id="riskPageSub">分区拥堵分级、触顶倒计时、告警推送与系统处置动态。</p>
+      </div>
+
+      <div class="riskgrid">
+        <div class="stack">
+          <div class="panel">
+            <div class="phead">
+              <h3>园区态势图</h3>
+              <div class="mapctl">
+                <label class="switch"><input type="checkbox" id="riskHeat" checked> 热力</label>
+                <span class="hint" id="riskMapHint">点击分区查看详情</span>
+              </div>
+            </div>
+            <div class="mapwrap" id="riskMapHost"></div>
+            <div class="mapfoot">
+              <span><i class="dot cable"></i>骑行 / 索道</span>
+              <span><i class="dot walk"></i>步道</span>
+              <span><i class="dot closed"></i>封闭</span>
+              <span class="sep"></span>
+              <span id="riskWeatherLine">天气 —</span>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="phead"><h3>分区风险分级</h3><span class="hint">按风险指数排序</span></div>
+            <div class="riskcards" id="riskCards"></div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="panel">
+            <div class="phead"><h3>告警与推送</h3><span class="hint" id="riskAlertCount">0 条</span></div>
+            <div class="alertflow" id="riskAlerts"></div>
+          </div>
+          <div class="panel">
+            <div class="phead"><h3>多智能体处置</h3><span class="tag live">运行中</span></div>
+            <div class="activepol" id="riskPol"></div>
+            <div class="agentlog" id="riskLog"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 出行规划 ================= -->
+    <section class="page" id="page-trip">
+      <div class="phero">
+        <h2>出行规划</h2>
+        <p id="tripPageSub">按人群画像与实时客流生成游览动线：避开拥堵、贴合天气、串起餐饮，每 15 分钟自动重算。</p>
+      </div>
+
+      <div class="panel" style="margin-bottom:18px">
+        <div class="phead"><h3>出行人群</h3><span class="hint">不同画像偏好不同点位</span></div>
+        <div class="personabar" id="tripPersonas"></div>
+      </div>
+
+      <div class="plangrid">
+        <div class="stack">
+          <div class="panel">
+            <div class="phead">
+              <h3>推荐行程</h3>
+              <span class="hint" id="tripSummary">—</span>
+            </div>
+            <div class="timeline" id="tripTimeline"></div>
+            <div style="padding:0 20px 18px;display:flex;gap:10px">
+              <button class="btn primary" id="btnReplan">重排行程（避堵省时）</button>
+              <button class="btn" id="btnDiningAsk">找家不排队的餐厅</button>
+            </div>
+          </div>
+          <div class="panel" id="tripReplanPanel" style="display:none">
+            <div class="phead"><h3>行程重排结果</h3><span class="tag" id="replanTag">—</span></div>
+            <div class="replanbox" id="replanBox"></div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="panel">
+            <div class="phead"><h3>餐饮排队实况</h3><span class="hint">按等待时长排序</span></div>
+            <div class="dininglist" id="tripDining"></div>
+          </div>
+          <div class="panel">
+            <div class="phead"><h3>行程决策依据</h3><span class="hint">为什么这样排</span></div>
+            <div class="whybox" id="tripWhy"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= AI 顾问 ================= -->
+    <section class="page" id="page-advisor">
+      <div class="phero">
+        <h2>AI 顾问</h2>
+        <p id="advisorSub">基于当前景点的实时客流、天气、风险与餐饮数据问答，直接问，立刻答。</p>
+      </div>
+
+      <div class="advisor">
+        <div class="panel chatpanel">
+          <div class="chatlog" id="chatLog"></div>
+          <div class="chipsuggest" id="chatChips"></div>
+          <div class="chatinput">
+            <input id="chatInput" type="text" placeholder="问问当前景点的天气、客流、风险，或让我帮你规划行程…" autocomplete="off">
+            <button class="btn primary" id="chatSend">发送</button>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="panel">
+            <div class="phead"><h3>你可以这样问</h3></div>
+            <div class="pbody" id="askCards" style="padding-top:0"></div>
+          </div>
+          <div class="panel">
+            <div class="phead"><h3>顾问能力</h3></div>
+            <div class="pbody">
+              <div class="brief"><span class="bi tx">景点</span><span class="bt">介绍、游玩项目、开放与门票</span></div>
+              <div class="brief"><span class="bi tx">天气</span><span class="bt">高德实时天气、逐小时预报、户外影响</span></div>
+              <div class="brief"><span class="bi tx">客流</span><span class="bt">全园 / 分区人数、预测峰值</span></div>
+              <div class="brief"><span class="bi tx">风险</span><span class="bt">拥堵分级、触顶时间、处置进展</span></div>
+              <div class="brief"><span class="bi tx">餐饮</span><span class="bt">哪里排队短、吃什么合适</span></div>
+              <div class="brief"><span class="bi tx">行程</span><span class="bt">按当前态势生成 / 调整动线</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 运营大屏 ================= -->
+    <section class="page" id="page-ops">
+      <div class="phero">
+        <h2>运营监控大屏</h2>
+        <p>面向景点运营方：数字孪生态势、预测对账、多智能体协同决策与告警推送，支持场景注入演练。</p>
+      </div>
+
+      <div class="opsbar">
+        <button id="btnPlay" class="btn primary"><span id="playIcon" class="pic"></span><span id="playText">播放</span></button>
+        <button id="btnStep" class="btn">单步 +15′</button>
+        <button id="btnReset" class="btn ghost">重置</button>
+        <label class="speedwrap">速度 <input id="speed" type="range" min="1" max="8" step="1" value="3"><b id="speedVal">3×</b></label>
+        <div class="sep"></div>
+        <span class="evlabel">场景注入</span>
+        <span id="evChips" style="display:flex;gap:8px;flex-wrap:wrap"></span>
+        <div class="srchealth" id="srchealth"></div>
+      </div>
+
+      <div class="grid-ops">
+        <div class="stack">
+          <div class="panel">
+            <div class="phead"><h3>景点承载</h3><span class="tag" id="parkTag">舒适</span></div>
+            <div class="parkload">
+              <div class="ringwrap" id="parkRing"></div>
+              <div class="parkmeta">
+                <div class="bignum"><span id="parkOcc">0</span><i>人在园</i></div>
+                <div class="sub" id="parkSub">—</div>
+                <div class="sub" id="parkForecast">—</div>
+              </div>
+            </div>
+            <div class="kpis">
+              <div class="kpi"><span>今日入园</span><b id="kIn">0</b></div>
+              <div class="kpi"><span>累计出园</span><b id="kOut">0</b></div>
+              <div class="kpi"><span>超载分区</span><b id="kHot" class="warn">0</b></div>
+              <div class="kpi"><span>最长排队</span><b id="kQueue">0′</b></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="phead"><h3>分区风险</h3><span class="hint">按风险指数排序</span></div>
+            <div class="risklist" id="risklist"></div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="panel">
+            <div class="phead">
+              <h3>实时态势 <span class="dim">· 数字孪生</span></h3>
+              <div class="mapctl">
+                <label class="switch"><input type="checkbox" id="heatToggle" checked> 热力</label>
+                <span class="hint" id="mapHint">点击分区查看预测</span>
+              </div>
+            </div>
+            <div class="mapwrap" id="mapHost"></div>
+            <div class="mapfoot">
+              <span><i class="dot cable"></i>骑行 / 索道</span>
+              <span><i class="dot walk"></i>步道</span>
+              <span><i class="dot closed"></i>封闭</span>
+              <span class="sep"></span>
+              <span id="weatherLine">天气 —</span>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="phead">
+              <h3 id="fcTitle">客流预测</h3>
+              <div class="legend">
+                <span><i style="background:#B07D10"></i>实况</span>
+                <span><i style="background:#C96F3B"></i>预测中位</span>
+                <span><i style="background:#B5432F;opacity:.55"></i>舒适容量</span>
+              </div>
+            </div>
+            <div class="chartbox" id="fcChart"></div>
+            <div class="fcmeta" id="fcMeta"></div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="panel">
+            <div class="phead"><h3>多智能体决策台</h3><span class="tag live">运行中</span></div>
+            <div class="activepol" id="activepol"></div>
+            <div class="agentlog" id="agentlog"></div>
+          </div>
+          <div class="panel">
+            <div class="phead"><h3>告警与推送</h3><span class="hint" id="alertCount">0 条</span></div>
+            <div class="alerts alerts-ops" id="alerts"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 效果评价 ================= -->
+    <section class="page" id="page-eval">
+      <div class="phero">
+        <h2>效果评价</h2>
+        <p>系统在线自评：预测精度、决策效率与游客体验指标，随时间轴推进持续累积对账样本。</p>
+      </div>
+      <div class="evalgrid" id="evalgrid"></div>
+      <div class="panel">
+        <div class="phead"><h3>指标定义与目标</h3><span class="hint">在线可计算，不依赖离线标注</span></div>
+        <div class="tablewrap" id="evaltable"></div>
+      </div>
+    </section>
+
+    <!-- ================= 系统设计 ================= -->
+    <section class="page" id="page-design">
+      <div class="phero">
+        <h2>系统设计</h2>
+        <p>架构分层、数据结构、模块接口、决策逻辑、边界条件与评价指标的完整设计说明。</p>
+      </div>
+      <div class="design" id="design"></div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    武汉智慧文旅 · 景点客流预测与智能决策系统 · 原型演示 · 客流数据为仿真生成，天气与定位来自高德开放平台 · 决策时间片 15 min
+  </footer>
+</div>
+
+<!-- 悬浮 AI 顾问入口 -->
+<button class="fab" id="fabAdvisor" data-ic="message" data-s="20" title="AI 顾问" aria-label="AI 顾问"><span class="tip">问问 AI 顾问</span></button>
+
+<script src="js/spots.js"></script>
+<script src="js/config.js"></script>
+<script src="js/model.js"></script>
+<script src="js/agents.js"></script>
+<script src="js/router.js"></script>
+<script src="js/metrics.js"></script>
+<script>
+/* 高德 Key 本地配置：仅在 localhost / 127.0.0.1 / file:// 下加载 js/amap-key.local.js。
+   该文件被 .gitignore 忽略，公开部署（GitHub Pages 等）既不含 Key 也不会请求它，
+   系统自动降级为仿真天气 + 静态 SVG 底图；线上如需启用高德，见 README「安全注意事项」。 */
+(function () {
+  var h = location.hostname;
+  if (location.protocol === 'file:' || h === 'localhost' || h === '127.0.0.1') {
+    document.write('<script src="js/amap-key.local.js"><\/script>');
+  }
+})();
+</script>
+<script src="js/amap.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/mapview.js"></script>
+<script src="js/wuhanmap.js"></script>
+<script src="js/docs.js"></script>
+<script src="js/trip.js"></script>
+<script src="js/advisor.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+# ---- 敏感凭据：真实 Key 只存本地，永不入库 ----
+# 高德 Key 本地真实值文件（仓库中只保留占位符样例 js/amap-key.example.js）
+js/amap-key.local.js
+*.local.js
+
+# 环境变量与本地密钥
+.env
+.env.*
+!.env.example
+
+# ---- 系统与编辑器垃圾 ----
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+.workbuddy/
+
+# ---- 依赖与构建产物（本项目零依赖，此条为通用防护） ----
+node_modules/
+dist/
+coverage/
