@@ -4,7 +4,7 @@
 > 另附可选的 **Spring Boot 3 + MySQL 8 后端（M1）**，落到真实注册登录、我的行程、足迹印章、景点关注与后端 Agent 草稿确认。
 > 未启动后端时自动保持原有纯前端仿真，不依赖 Node / 构建工具也能完整运行；不调用大模型。
 
-![frontend-deps](https://img.shields.io/badge/前端-0%20dependencies-brightgreen) ![backend](https://img.shields.io/badge/后端-Spring%20Boot%203%20%2B%20MySQL%208-6DB33F) ![pages](https://img.shields.io/badge/页面-10%20路由页-blue) ![spots](https://img.shields.io/badge/景点-6%20主题-orange) ![stack](https://img.shields.io/badge/技术栈-原生JS%20%2B%20手写SVG-lightgrey)
+[![前端 0 dependencies](./docs/badges/frontend-deps.svg)](#快速开始) [![后端 Spring Boot 3 + MySQL 8](./docs/badges/backend.svg)](./backend/README.md) [![页面 10 路由页](./docs/badges/pages.svg)](#页面导览) [![景点 6 主题](./docs/badges/spots.svg)](#六大景点与主题) [![技术栈 原生JS + 手写SVG](./docs/badges/stack.svg)](#架构与模块)
 
 ![武汉总览页：高德真实底图标注六大景点，右侧为景点列表与今日态势速览](./docs/screenshots/home.png)
 
@@ -230,6 +230,8 @@ prototype/
 ├─ docs/ARCHITECTURE.md     完整架构说明
 ├─ docs/多源时空_全栈升级方案.md  全栈升级方案（15 路由 / 32 表蓝图；M1 子集已落地）
 ├─ docs/screenshots/        README 页面截图（12 张，覆盖 10 个页面，真实运行画面）
+├─ docs/badges/             README 顶部徽章（本地 SVG，离线可渲染；点击跳转对应文档/章节）
+├─ .gitattributes           GitHub Linguist 语言归属声明（Java / SQL）
 └─ .gitignore               忽略真实 Key 文件、环境变量与后端构建产物
 ```
 
