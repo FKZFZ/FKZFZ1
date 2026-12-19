@@ -1,0 +1,4 @@
+# GitHub Linguist 语言识别声明
+# 显式标记后端 Java / SQL，避免语言统计遗漏（前端 JS/CSS/HTML 保持自动识别）
+*.java linguist-language=Java
+*.sql  linguist-language=SQL
