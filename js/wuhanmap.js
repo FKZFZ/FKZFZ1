@@ -124,9 +124,8 @@ window.AF = window.AF || {};
       this.current = spotId;
       const sp = AF.spotById(spotId);
       if (!this.ready || !this.map) {
-        /* 降级态：更新示意图高亮 */
-        this.host.querySelectorAll('.fb-pin').forEach(el =>
-          el.classList.toggle('act', el.dataset.sid === spotId));
+        /* 降级态：按当前景点重绘示意图（高亮半径与标签样式需要重算） */
+        if (this.degraded) this.renderFallback(this._fbNote || '未配置高德 Key，展示静态示意位置图');
         return;
       }
       Object.keys(this.markers).forEach(id => {
@@ -159,6 +158,7 @@ window.AF = window.AF || {};
     renderFallback(note) {
       this.ready = false;
       this.degraded = true;
+      this._fbNote = note;   /* 记住降级原因，切换景点重绘时沿用 */
       this.host.classList.add('degraded');
       const W = 760, H = 430;
       /* 把 6 景点经纬度线性映射到画布（示意相对方位） */
@@ -172,14 +172,28 @@ window.AF = window.AF || {};
       /* 长江示意（粗线）+ 汉江（细线） */
       s += `<path d="M-10,300 C140,280 240,210 380,205 C520,200 620,240 770,225" fill="none" stroke="#BCD4E6" stroke-width="26" stroke-linecap="round" opacity=".8"/>`;
       s += `<path d="M330,-10 C325,80 350,150 380,205" fill="none" stroke="#BCD4E6" stroke-width="14" stroke-linecap="round" opacity=".7"/>`;
-      s += `<text x="640" y="200" font-size="12" fill="#7E9BB5">长江</text>`;
+      s += `<text x="530" y="244" font-size="12" fill="#7E9BB5">长江</text>`;
       s += `<text x="300" y="70" font-size="11" fill="#7E9BB5">汉江</text>`;
       s += `<text x="150" y="140" font-size="12" fill="#A9936F">汉阳</text>`;
       s += `<text x="430" y="150" font-size="12" fill="#A9936F">汉口</text>`;
       s += `<text x="420" y="330" font-size="12" fill="#A9936F">武昌</text>`;
-      AF.SPOTS.forEach((sp, i) => {
-        const x = X(sp.lng), y = Y(sp.lat);
+
+      /* 先算坐标：户部巷与黄鹤楼经纬度只差 0.2 公里，示意图上必然重叠，需错开并画引线 */
+      const pts = AF.SPOTS.map(sp => ({ sp, x: X(sp.lng), y: Y(sp.lat) }));
+      const placed = [];
+      pts.forEach(p => {
+        p.ox = p.x; p.oy = p.y;
+        const hit = placed.some(q => Math.hypot(q.x - p.x, q.y - p.y) < 28);
+        if (hit) { p.x += 36; p.y -= 24; p.shifted = true; }
+        placed.push({ x: p.x, y: p.y });
+      });
+
+      pts.forEach(({ sp, x, y, ox, oy, shifted }) => {
         const act = sp.id === this.current;
+        if (shifted) {
+          s += `<line x1="${ox}" y1="${oy}" x2="${x}" y2="${y}" stroke="#C96F3B" stroke-width="1.2" stroke-dasharray="3 3" opacity=".75"/>`;
+          s += `<circle cx="${ox}" cy="${oy}" r="2.5" fill="#C96F3B" opacity=".75"/>`;
+        }
         s += `<g class="fb-pin ${act ? 'act' : ''}" data-sid="${sp.id}" style="cursor:pointer">
           <circle cx="${x}" cy="${y}" r="${act ? 15 : 11}" fill="${act ? '#C0392B' : '#C96F3B'}" stroke="#FFFDF8" stroke-width="2.5"/>
           <text x="${x}" y="${y + 4.5}" text-anchor="middle" font-size="${act ? 13 : 11}" fill="#FFF6EA" font-family="KaiTi,STKaiti,serif" font-weight="700">${sp.seal}</text>
